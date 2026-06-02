@@ -6,7 +6,12 @@ Before Docker Hub push, define:
 
 ```text
 PROJECT_NAME=<project-name>
+
 DOCKER_USER=<dockerhub-user>
+
+GIT_PROVIDER=<github|gitlab|bitbucket>
+
+REPOSITORY_NAME=<repository-name> (default: PROJECT_NAME)
 ```
 
 Example:
@@ -14,7 +19,10 @@ Example:
 ```text
 PROJECT_NAME=trial-rag-setup
 DOCKER_USER=sreedockerhubgenai2025
+GIT_PROVIDER=github
+REPOSITORY_NAME=setup-manually
 ```
+
 # Project Type Detection
 Before creating files, determine project type.
 
@@ -33,7 +41,10 @@ If RAG:
 
 ```text
 create vector_db
-create ingest/search services
+create ingestion/
+create retrieval/
+create embeddings/
+create api/
 ```
 
 If SAP:
@@ -168,6 +179,8 @@ git remote -v
 ```
 
 Proceed only after dev branch exists.
+
+
 ## Bootstrap Rule 4 – Docker Foundation
 
 Create the following files:
@@ -537,3 +550,93 @@ Verify Git Remote section:
 ```bash
 grep -n "Git Remote" -A15 CLAUDE.md
 ```
+
+## Production Security Rules
+
+- Never commit secrets.
+- Run containers as non-root users where possible.
+- Use `.env.example` only for templates.
+- Validate all environment variables at startup.
+- Do not expose unnecessary ports.
+- Use least-privilege access for APIs, databases, SAP, GitHub, and Docker Hub.
+
+## Production Docker Healthcheck Rule
+
+For Docker Compose, add:
+
+```yaml
+healthcheck:
+  test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+  interval: 30s
+  timeout: 5s
+  retries: 3
+```
+
+## CI/CD Rules
+
+Create:
+
+```text
+.github/workflows/ci.yml
+```
+
+Pipeline must:
+
+- install dependencies
+- run tests
+- build Docker image
+- optionally push image after successful validation
+
+## Testing Rules
+
+Create tests before production release.
+
+Required:
+
+- unit tests
+- API health test
+- Docker startup test
+- dependency install test
+
+## Production Docker User Rule
+
+Containers should not run as root when possible.
+
+Add to Dockerfile:
+
+```dockerfile
+RUN useradd -m appuser
+USER appuser
+```
+
+
+
+## Production RAG Architecture Rules
+
+For production RAG projects, do not place all components in one large container.
+
+Use separate services:
+
+```text
+fastapi-api = API layer
+embedding-worker = embedding/model processing
+chromadb = vector database
+n8n = optional automation workflow
+```
+
+Recommended docker-compose services:
+
+```text
+api
+embedding-worker
+chromadb
+n8n
+```
+
+Reason:
+
+- Smaller API image
+- Faster rebuilds
+- Easier debugging
+- Better scaling
+- Cleaner separation of responsibilities
