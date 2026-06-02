@@ -1,0 +1,18 @@
+services:
+  app:
+    build: .
+    image: trial-rag-setup:latest
+
+    ports:
+      - "8000:8000"
+
+    env_file:
+      - .env
+
+    volumes:
+      - ./data:/app/data
+      - ./vector_db:/app/vector_db
+      - ./models:/app/models
+      - ./logs:/app/logs
+
+    restart: unless-stopped
