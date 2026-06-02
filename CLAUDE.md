@@ -37,6 +37,8 @@ Supported project types:
 - Security Tool
 - OpenClaw
 - Hybrid
+- SAP-RAG-WebApp
+
 If RAG:
 
 ```text
@@ -68,6 +70,59 @@ If n8n:
 create workflows/
 create credentials/
 ```
+
+If SAP-RAG-WebApp:
+
+```text
+create frontend/
+create backend/
+create rag_ingestion/
+create vector_db/
+create shared/
+create config/
+create logs/
+create tests/
+create docs/
+create processed/
+
+create sap_sources/
+create sap_sources/abap/
+create sap_sources/cds/
+create sap_sources/odata/
+create sap_sources/api_hub/
+```
+Technology Defaults
+
+```text
+Frontend = React
+Backend = FastAPI
+Vector Store = ChromaDB
+Ingestion = Python
+Automation = n8n optional
+```
+
+## SAP RAG Web App Rules
+
+For SAP-RAG-WebApp projects:
+
+```text
+Frontend = React
+Backend = FastAPI
+Vector Store = ChromaDB
+Ingestion = Python
+Automation = n8n optional
+```
+
+Requirements:
+
+- React frontend for search UI
+- FastAPI backend for APIs
+- ChromaDB for vector storage
+- Python ingestion services
+- Prevent duplicate ingestion using processed_links.json
+- Support SAP Notes, ABAP, CDS, OData, and SAP API documentation
+
+
 ## Bootstrap Rule 1 – Project Initialization
 
 
